@@ -109,13 +109,13 @@ data class UsageQuotaDocument(
  * supports atomic deduct-with-refund, and manages one-time daily `+3 Grace Credits`.
  */
 class UsageQuotaManager(
-    private val db: FirebaseFirestore,
+    private val db: FirebaseFirestore? = null,
     context: Context? = null
 ) {
     constructor(context: Context) : this(
-        FirebaseFirestore.getInstance(
-            context.applicationContext.getString(R.string.firestore_database_id)
-        ),
+        context.applicationContext.getString(R.string.firestore_database_id)
+            .takeIf { it.isNotBlank() }
+            ?.let { FirebaseFirestore.getInstance(it) },
         context.applicationContext
     )
 
@@ -136,8 +136,8 @@ class UsageQuotaManager(
             ?: throw IllegalStateException("User must be signed in with Google before accessing Firestore usage quota.")
     }
 
-    private fun quotaDocRef(userId: String) =
-        db.collection("users").document(userId)
+    private fun quotaDocRef(firestore: FirebaseFirestore, userId: String) =
+        firestore.collection("users").document(userId)
             .collection("usageQuota").document(UsageQuotaDocument.DAILY_DOC_ID)
 
     /**
@@ -148,8 +148,9 @@ class UsageQuotaManager(
         userId: String,
         todayIsoDate: String = computeTodayIso()
     ): Flow<AiQuotaSnapshot> = flow {
+        val firestore = db
         val fbUid = auth.currentUser?.uid
-        if (fbUid.isNullOrBlank() || fbUid != userId) {
+        if (firestore == null || fbUid.isNullOrBlank() || fbUid != userId) {
             emitAll(
                 combine(
                     _latestSnapshotCache,
@@ -165,7 +166,7 @@ class UsageQuotaManager(
             )
             return@flow
         }
-        val docRef = quotaDocRef(userId)
+        val docRef = quotaDocRef(firestore, userId)
         val firestoreFlow = docRef.snapshots()
             .map { snapshot ->
                 if (snapshot.exists()) {
@@ -216,9 +217,24 @@ class UsageQuotaManager(
     suspend fun ensureOrResetDailyQuota(
         todayIsoDate: String = computeTodayIso()
     ): Result<AiQuotaSnapshot> {
+        val firestore = db
         val uid = auth.currentUser?.uid?.takeIf { it.isNotBlank() }
-            ?: return Result.success(_latestSnapshotCache.value.copy(dateIso = todayIsoDate))
-        val docRef = quotaDocRef(uid)
+        if (firestore == null || uid == null) {
+            val cached = _latestSnapshotCache.value
+            val resolved = if (cached.dateIso != todayIsoDate) {
+                _cooldownUntilMillis.value = 0L
+                _lastQuotaWarning.value = null
+                AiQuotaSnapshot(
+                    dateIso = todayIsoDate,
+                    ecoLiteModeEnabled = cached.ecoLiteModeEnabled
+                )
+            } else {
+                cached.copy(dateIso = todayIsoDate)
+            }
+            _latestSnapshotCache.value = resolved
+            return Result.success(resolved)
+        }
+        val docRef = quotaDocRef(firestore, uid)
         return try {
             val snap = docRef.get().await()
             if (!snap.exists()) {
@@ -376,9 +392,12 @@ class UsageQuotaManager(
         )
         _latestSnapshotCache.value = updated
 
+        val firestore = db
         val uid = auth.currentUser?.uid?.takeIf { it.isNotBlank() }
-            ?: return Result.success(updated)
-        val docRef = quotaDocRef(uid)
+        if (firestore == null || uid == null) {
+            return Result.success(updated)
+        }
+        val docRef = quotaDocRef(firestore, uid)
         return try {
             val updates = mutableMapOf<String, Any>(
                 "dateIso" to todayIsoDate,
@@ -420,9 +439,12 @@ class UsageQuotaManager(
         )
         _latestSnapshotCache.value = updated
 
+        val firestore = db
         val uid = auth.currentUser?.uid?.takeIf { it.isNotBlank() }
-            ?: return Result.success(updated)
-        val docRef = quotaDocRef(uid)
+        if (firestore == null || uid == null) {
+            return Result.success(updated)
+        }
+        val docRef = quotaDocRef(firestore, uid)
         return try {
             docRef.update(
                 mapOf(
@@ -464,9 +486,12 @@ class UsageQuotaManager(
             lastQuotaWarning = null
         )
 
+        val firestore = db
         val uid = auth.currentUser?.uid?.takeIf { it.isNotBlank() }
-            ?: return Result.success(true)
-        val docRef = quotaDocRef(uid)
+        if (firestore == null || uid == null) {
+            return Result.success(true)
+        }
+        val docRef = quotaDocRef(firestore, uid)
         return try {
             docRef.update(
                 mapOf(
@@ -497,9 +522,12 @@ class UsageQuotaManager(
         val updated = baseSnapshot.copy(ecoLiteModeEnabled = enabled)
         _latestSnapshotCache.value = updated
 
+        val firestore = db
         val uid = auth.currentUser?.uid?.takeIf { it.isNotBlank() }
-            ?: return Result.success(updated)
-        val docRef = quotaDocRef(uid)
+        if (firestore == null || uid == null) {
+            return Result.success(updated)
+        }
+        val docRef = quotaDocRef(firestore, uid)
         return try {
             docRef.update(
                 mapOf(
@@ -529,8 +557,20 @@ class UsageQuotaManager(
         _lastQuotaWarning.value = reason
         localMirror?.recordRateLimitHit(cooldownSeconds, reason)
 
-        val uid = auth.currentUser?.uid ?: return Result.success(_latestSnapshotCache.value)
-        val docRef = quotaDocRef(uid)
+        val firestore = db
+        val uid = auth.currentUser?.uid?.takeIf { it.isNotBlank() }
+        if (firestore == null || uid == null) {
+            val base = _latestSnapshotCache.value
+            val updated = base.copy(
+                dateIso = todayIsoDate,
+                fallbackCascadeCountToday = (base.fallbackCascadeCountToday + 1).coerceAtMost(10000),
+                cooldownUntilMillis = until,
+                lastQuotaWarning = reason
+            )
+            _latestSnapshotCache.value = updated
+            return Result.success(updated)
+        }
+        val docRef = quotaDocRef(firestore, uid)
         return try {
             val baseSnapshot = ensureOrResetDailyQuota(todayIsoDate).getOrThrow()
             val nextCascade = (baseSnapshot.fallbackCascadeCountToday + 1).coerceAtMost(10000)

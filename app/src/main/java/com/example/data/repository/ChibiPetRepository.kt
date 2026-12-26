@@ -41,13 +41,13 @@ import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 class ChibiPetRepository(
-    private val db: FirebaseFirestore,
+    private val db: FirebaseFirestore? = null,
     context: Context? = null
 ) {
     constructor(context: Context) : this(
-        FirebaseFirestore.getInstance(
-            context.applicationContext.getString(R.string.firestore_database_id)
-        ),
+        context.applicationContext.getString(R.string.firestore_database_id)
+            .takeIf { it.isNotBlank() }
+            ?.let { FirebaseFirestore.getInstance(it) },
         context.applicationContext
     )
 
@@ -62,8 +62,8 @@ class ChibiPetRepository(
     private fun currentFirebaseUid(): String? = auth.currentUser?.uid?.takeIf { it.isNotBlank() }
 
     private fun isLocalOnlySession(userId: String): Boolean {
-        return currentFirebaseUid() == null &&
-            (userId == "guest_explorer_local" || userId.startsWith("google_"))
+        return db == null || (currentFirebaseUid() == null &&
+            (userId == "guest_explorer_local" || userId.startsWith("google_")))
     }
 
     private fun requireUserId(): String {
@@ -172,12 +172,13 @@ class ChibiPetRepository(
     }
 
     fun observePetProfile(userId: String): Flow<PetProfile?> = flow {
-        if (isLocalOnlySession(userId)) {
+        val firestore = db
+        if (firestore == null || isLocalOnlySession(userId)) {
             loadLocalStateIfNeeded(userId)
             emitAll(localProfileFlow)
             return@flow
         }
-        val docRef = db.collection("users").document(userId)
+        val docRef = firestore.collection("users").document(userId)
             .collection("petProfile").document(MAIN_PROFILE_ID)
         emitAll(
             docRef.snapshots()
@@ -203,12 +204,13 @@ class ChibiPetRepository(
     }
 
     fun observeHabits(userId: String): Flow<List<Habit>> = flow {
-        if (isLocalOnlySession(userId)) {
+        val firestore = db
+        if (firestore == null || isLocalOnlySession(userId)) {
             loadLocalStateIfNeeded(userId)
             emitAll(localHabitsFlow)
             return@flow
         }
-        val colRef = db.collection("users").document(userId).collection("habits")
+        val colRef = firestore.collection("users").document(userId).collection("habits")
         emitAll(
             colRef.orderBy("createdAt", Query.Direction.ASCENDING)
                 .snapshots()
@@ -230,11 +232,12 @@ class ChibiPetRepository(
     }
 
     fun observeChatMessages(userId: String): Flow<List<ChatMessage>> = flow {
-        if (isLocalOnlySession(userId)) {
+        val firestore = db
+        if (firestore == null || isLocalOnlySession(userId)) {
             emitAll(localChatMessagesFlow)
             return@flow
         }
-        val colRef = db.collection("users").document(userId).collection("chatMessages")
+        val colRef = firestore.collection("users").document(userId).collection("chatMessages")
         emitAll(
             colRef.orderBy("createdAt", Query.Direction.ASCENDING)
                 .snapshots()
@@ -256,11 +259,12 @@ class ChibiPetRepository(
     }
 
     fun observeFriends(userId: String): Flow<List<FriendLink>> = flow {
-        if (isLocalOnlySession(userId)) {
+        val firestore = db
+        if (firestore == null || isLocalOnlySession(userId)) {
             emitAll(localFriendsFlow)
             return@flow
         }
-        val colRef = db.collection("users").document(userId).collection("friends")
+        val colRef = firestore.collection("users").document(userId).collection("friends")
         emitAll(
             colRef.orderBy("createdAt", Query.Direction.ASCENDING)
                 .snapshots()
@@ -282,12 +286,13 @@ class ChibiPetRepository(
     }
 
     fun observeIncomingCheers(userId: String): Flow<List<PetCheer>> = flow {
-        if (isLocalOnlySession(userId)) {
+        val firestore = db
+        if (firestore == null || isLocalOnlySession(userId)) {
             emit(emptyList())
             return@flow
         }
         val code = buddyCodeForUid(userId)
-        val colRef = db.collection("petCards").document(code).collection("cheers")
+        val colRef = firestore.collection("petCards").document(code).collection("cheers")
         emitAll(
             colRef.whereEqualTo("toUserId", userId)
                 .snapshots()
@@ -320,8 +325,9 @@ class ChibiPetRepository(
         val fallbackName = appContext?.getString(R.string.default_pet_name) ?: "Mochi"
         val cleanPetName = initialPetName.trim().take(30).ifEmpty { fallbackName }
         val initialUnlocked = listOf(PetOutfit.NONE.key, PetOutfit.BOW.key, initialOutfit.key).distinct()
+        val firestore = db
         val fbUid = currentFirebaseUid()
-        if (fbUid == null) {
+        if (firestore == null || fbUid == null) {
             val localUid = requireUserId()
             loadLocalStateIfNeeded(localUid)
             if (localProfileFlow.value == null) {
@@ -368,7 +374,7 @@ class ChibiPetRepository(
         }
 
         val uid = fbUid
-        val profileRef = db.collection("users").document(uid)
+        val profileRef = firestore.collection("users").document(uid)
             .collection("petProfile").document(MAIN_PROFILE_ID)
         val profileSnap = try {
             profileRef.get().await()
@@ -407,7 +413,7 @@ class ChibiPetRepository(
             }
 
             if (initialQuests.isNotEmpty()) {
-                val habitsCol = db.collection("users").document(uid).collection("habits")
+                val habitsCol = firestore.collection("users").document(uid).collection("habits")
                 for ((title, category, xp) in initialQuests) {
                     val habitRef = habitsCol.document()
                     val payload = mapOf(
@@ -447,9 +453,10 @@ class ChibiPetRepository(
     }
 
     suspend fun syncMyPetCard(profile: PetProfile, topStreak: Long): Result<Unit> = runCatching {
+        val firestore = db ?: return@runCatching
         val uid = currentFirebaseUid() ?: return@runCatching
         val code = buddyCodeForUid(uid)
-        val cardRef = db.collection("petCards").document(code)
+        val cardRef = firestore.collection("petCards").document(code)
         val payload = mapOf(
             "userId" to uid,
             "buddyCode" to code,
@@ -478,12 +485,14 @@ class ChibiPetRepository(
         require(code.matches(Regex("^[A-Z0-9_\\-]{4,32}$"))) {
             "Enter a valid Buddy Code (e.g. PET-A1B2C3)."
         }
+        val firestore = db
+            ?: throw IllegalStateException("Cloud friends sync is unavailable in offline mode.")
         val uid = currentFirebaseUid()
             ?: throw IllegalStateException("Sign in with Google to connect with friends by Buddy Code.")
         val myCode = buddyCodeForUid(uid)
         require(code != myCode) { "That's your own Buddy Code! Share it with a friend instead." }
 
-        val cardRef = db.collection("petCards").document(code)
+        val cardRef = firestore.collection("petCards").document(code)
         val cardSnap = try {
             cardRef.get().await()
         } catch (e: CancellationException) {
@@ -495,7 +504,7 @@ class ChibiPetRepository(
         val card = cardSnap.toObject(PetCard::class.java)
             ?: throw IllegalArgumentException("No ChibiPet found with code $code.")
 
-        val friendRef = db.collection("users").document(uid).collection("friends").document(code)
+        val friendRef = firestore.collection("users").document(uid).collection("friends").document(code)
         val existingSnap = try {
             friendRef.get().await()
         } catch (e: CancellationException) {
@@ -553,9 +562,10 @@ class ChibiPetRepository(
     }
 
     suspend fun refreshFriends(friends: List<FriendLink>): Result<Unit> = runCatching {
+        val firestore = db ?: return@runCatching
         val uid = currentFirebaseUid() ?: return@runCatching
         for (friend in friends) {
-            val cardRef = db.collection("petCards").document(friend.friendCode)
+            val cardRef = firestore.collection("petCards").document(friend.friendCode)
             val cardSnap = try {
                 cardRef.get().await()
             } catch (e: CancellationException) {
@@ -564,7 +574,7 @@ class ChibiPetRepository(
                 continue
             }
             val card = cardSnap.toObject(PetCard::class.java) ?: continue
-            val friendRef = db.collection("users").document(uid)
+            val friendRef = firestore.collection("users").document(uid)
                 .collection("friends").document(friend.friendCode)
             try {
                 friendRef.update(
@@ -587,12 +597,13 @@ class ChibiPetRepository(
     }
 
     suspend fun removeFriend(friendCode: String): Result<Unit> = runCatching {
+        val firestore = db
         val uid = currentFirebaseUid()
-        if (uid == null) {
+        if (firestore == null || uid == null) {
             localFriendsFlow.value = localFriendsFlow.value.filterNot { it.friendCode == friendCode }
             return@runCatching
         }
-        val friendRef = db.collection("users").document(uid).collection("friends").document(friendCode)
+        val friendRef = firestore.collection("users").document(uid).collection("friends").document(friendCode)
         try {
             friendRef.delete().await()
         } catch (e: CancellationException) {
@@ -609,9 +620,11 @@ class ChibiPetRepository(
         myPetName: String,
         message: String
     ): Result<Unit> = runCatching {
+        val firestore = db
+            ?: throw IllegalStateException("Cloud cheers are unavailable in offline mode.")
         val uid = currentFirebaseUid()
             ?: throw IllegalStateException("Sign in with Google to send cheers to friends.")
-        val cheerRef = db.collection("petCards").document(friendCode)
+        val cheerRef = firestore.collection("petCards").document(friendCode)
             .collection("cheers").document()
         val payload = mapOf(
             "fromUserId" to uid,
@@ -632,13 +645,14 @@ class ChibiPetRepository(
     }
 
     suspend fun claimCheer(cheerId: String, profile: PetProfile): Result<Unit> = runCatching {
+        val firestore = db ?: return@runCatching
         val uid = currentFirebaseUid() ?: return@runCatching
         val code = buddyCodeForUid(uid)
-        val cheerRef = db.collection("petCards").document(code)
+        val cheerRef = firestore.collection("petCards").document(code)
             .collection("cheers").document(cheerId)
-        val profileRef = db.collection("users").document(uid)
+        val profileRef = firestore.collection("users").document(uid)
             .collection("petProfile").document(MAIN_PROFILE_ID)
-        val batch = db.batch()
+        val batch = firestore.batch()
         batch.update(cheerRef, mapOf("claimed" to true))
         batch.update(
             profileRef,
@@ -680,8 +694,9 @@ class ChibiPetRepository(
             localProfileFlow.value = updated
             persistLocalProfile(updated)
         }
+        val firestore = db ?: return@runCatching
         val uid = currentFirebaseUid() ?: return@runCatching
-        val profileRef = db.collection("users").document(uid)
+        val profileRef = firestore.collection("users").document(uid)
             .collection("petProfile").document(MAIN_PROFILE_ID)
         val updates = mutableMapOf<String, Any>(
             "updatedAt" to FieldValue.serverTimestamp()
@@ -725,8 +740,9 @@ class ChibiPetRepository(
         localProfileFlow.value = updatedLocal
         persistLocalProfile(updatedLocal)
 
+        val firestore = db ?: return@runCatching
         val uid = currentFirebaseUid() ?: return@runCatching
-        val profileRef = db.collection("users").document(uid)
+        val profileRef = firestore.collection("users").document(uid)
             .collection("petProfile").document(MAIN_PROFILE_ID)
         val updates = mapOf(
             "coins" to newCoins,
@@ -783,8 +799,9 @@ class ChibiPetRepository(
                 )
             }
         }
+        val firestore = db ?: return@runCatching
         val uid = currentFirebaseUid() ?: return@runCatching
-        val profileRef = db.collection("users").document(uid)
+        val profileRef = firestore.collection("users").document(uid)
             .collection("petProfile").document(MAIN_PROFILE_ID)
         try {
             profileRef.update(updates).await()
@@ -806,8 +823,9 @@ class ChibiPetRepository(
         )
         localProfileFlow.value = updatedLocal
         persistLocalProfile(updatedLocal)
+        val firestore = db ?: return@runCatching
         val uid = currentFirebaseUid() ?: return@runCatching
-        val profileRef = db.collection("users").document(uid)
+        val profileRef = firestore.collection("users").document(uid)
             .collection("petProfile").document(MAIN_PROFILE_ID)
         try {
             profileRef.update(
@@ -845,8 +863,9 @@ class ChibiPetRepository(
         )
         localProfileFlow.value = updatedLocal
         persistLocalProfile(updatedLocal)
+        val firestore = db ?: return@runCatching
         val uid = currentFirebaseUid() ?: return@runCatching
-        val profileRef = db.collection("users").document(uid)
+        val profileRef = firestore.collection("users").document(uid)
             .collection("petProfile").document(MAIN_PROFILE_ID)
         try {
             profileRef.update(
@@ -873,8 +892,9 @@ class ChibiPetRepository(
         val cleanTitle = title.trim().take(80)
         require(cleanTitle.isNotEmpty()) { "Habit title cannot be empty" }
         val coercedXp = xpReward.coerceIn(5L, 500L)
+        val firestore = db
         val uid = currentFirebaseUid()
-        if (uid == null) {
+        if (firestore == null || uid == null) {
             val localUid = requireUserId()
             val localId = "local_${UUID.randomUUID().toString().take(8)}"
             val newHabit = Habit(
@@ -894,7 +914,7 @@ class ChibiPetRepository(
             persistLocalHabits(localUid, updatedList)
             return@runCatching localId
         }
-        val habitRef = db.collection("users").document(uid).collection("habits").document()
+        val habitRef = firestore.collection("users").document(uid).collection("habits").document()
         val payload = mapOf(
             "userId" to uid,
             "title" to cleanTitle,
@@ -922,8 +942,9 @@ class ChibiPetRepository(
         val updatedList = localHabitsFlow.value.filterNot { it.id == habitId }
         localHabitsFlow.value = updatedList
         persistLocalHabits(requireUserId(), updatedList)
+        val firestore = db ?: return@runCatching
         val uid = currentFirebaseUid() ?: return@runCatching
-        val habitRef = db.collection("users").document(uid).collection("habits").document(habitId)
+        val habitRef = firestore.collection("users").document(uid).collection("habits").document(habitId)
         try {
             habitRef.delete().await()
         } catch (e: CancellationException) {
@@ -943,8 +964,9 @@ class ChibiPetRepository(
         var availableFreezes = profile.streakFreezes
         val protectedTitles = mutableListOf<String>()
         val freezeNote = appContext?.getString(R.string.repo_streak_freeze_note) ?: "Protected by Streak Freeze"
+        val firestore = db
         val uid = currentFirebaseUid()
-        if (uid == null) {
+        if (firestore == null || uid == null) {
             var changed = false
             val updatedHabits = habits.map { habit ->
                 val gap = if (habit.streakCount <= 0L || habit.lastVerifiedDate.isBlank()) null
@@ -980,7 +1002,7 @@ class ChibiPetRepository(
             return@runCatching protectedTitles
         }
 
-        val batch = db.batch()
+        val batch = firestore.batch()
         var hasChanges = false
 
         for (habit in habits) {
@@ -990,7 +1012,7 @@ class ChibiPetRepository(
                 availableFreezes -= 1L
                 hasChanges = true
                 protectedTitles.add(habit.title)
-                val habitRef = db.collection("users").document(uid).collection("habits").document(habit.id)
+                val habitRef = firestore.collection("users").document(uid).collection("habits").document(habit.id)
                 batch.update(
                     habitRef,
                     mapOf(
@@ -1001,7 +1023,7 @@ class ChibiPetRepository(
                 )
             } else if (gap >= 2L) {
                 hasChanges = true
-                val habitRef = db.collection("users").document(uid).collection("habits").document(habit.id)
+                val habitRef = firestore.collection("users").document(uid).collection("habits").document(habit.id)
                 batch.update(
                     habitRef,
                     mapOf(
@@ -1014,7 +1036,7 @@ class ChibiPetRepository(
 
         if (hasChanges) {
             if (availableFreezes != profile.streakFreezes) {
-                val profileRef = db.collection("users").document(uid)
+                val profileRef = firestore.collection("users").document(uid)
                     .collection("petProfile").document(MAIN_PROFILE_ID)
                 batch.update(
                     profileRef,
@@ -1110,13 +1132,14 @@ class ChibiPetRepository(
         persistLocalHabits(profile.userId, updatedHabitsList)
         persistLocalProfile(updatedProfile)
 
+        val firestore = db
         val uid = currentFirebaseUid()
-        if (uid != null) {
-            val habitRef = db.collection("users").document(uid).collection("habits").document(habit.id)
-            val profileRef = db.collection("users").document(uid)
+        if (firestore != null && uid != null) {
+            val habitRef = firestore.collection("users").document(uid).collection("habits").document(habit.id)
+            val profileRef = firestore.collection("users").document(uid)
                 .collection("petProfile").document(MAIN_PROFILE_ID)
 
-            val batch = db.batch()
+            val batch = firestore.batch()
             batch.update(
                 habitRef,
                 mapOf(
@@ -1164,8 +1187,9 @@ class ChibiPetRepository(
     ): Result<String> = runCatching {
         val cleanText = text.trim().take(2000)
         require(cleanText.isNotEmpty()) { "Chat message cannot be empty" }
+        val firestore = db
         val uid = currentFirebaseUid()
-        if (uid == null) {
+        if (firestore == null || uid == null) {
             val localId = "msg_${UUID.randomUUID().toString().take(8)}"
             val msg = ChatMessage(
                 id = localId,
@@ -1178,7 +1202,7 @@ class ChibiPetRepository(
             localChatMessagesFlow.value = localChatMessagesFlow.value + msg
             return@runCatching localId
         }
-        val msgRef = db.collection("users").document(uid).collection("chatMessages").document()
+        val msgRef = firestore.collection("users").document(uid).collection("chatMessages").document()
         val payload = buildMap<String, Any> {
             put("userId", uid)
             put("sender", sender)
@@ -1201,12 +1225,13 @@ class ChibiPetRepository(
 
     suspend fun clearChatHistory(messages: List<ChatMessage>): Result<Unit> = runCatching {
         localChatMessagesFlow.value = emptyList()
+        val firestore = db ?: return@runCatching
         val uid = currentFirebaseUid() ?: return@runCatching
         val validMessages = messages.filter { it.id.isNotBlank() }
         if (validMessages.isEmpty()) return@runCatching
-        val colRef = db.collection("users").document(uid).collection("chatMessages")
+        val colRef = firestore.collection("users").document(uid).collection("chatMessages")
         for (chunk in validMessages.chunked(400)) {
-            val batch = db.batch()
+            val batch = firestore.batch()
             chunk.forEach { msg ->
                 batch.delete(colRef.document(msg.id))
             }

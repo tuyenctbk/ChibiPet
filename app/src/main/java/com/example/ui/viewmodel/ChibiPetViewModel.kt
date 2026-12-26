@@ -1151,7 +1151,7 @@ class ChibiPetViewModel(
         ): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val appCtx = context.applicationContext
-                val db = FirebaseFirestore.getInstance(databaseId)
+                val db = databaseId.takeIf { it.isNotBlank() }?.let { FirebaseFirestore.getInstance(it) }
                 ChibiPetViewModel(
                     appContext = appCtx,
                     repository = ChibiPetRepository(db, appCtx),

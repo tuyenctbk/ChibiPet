@@ -38,11 +38,7 @@ abstract class FirestoreEmulatorTestBase {
             "string",
             context.packageName
         )
-        databaseId = if (resId != 0) {
-            context.getString(resId)
-        } else {
-            "ai-studio-android-chibipet-be48891c-6d28-4fcb-8452-65b631bcd16a"
-        }
+        databaseId = (if (resId != 0) context.getString(resId) else "").ifBlank { "(default)" }
 
         val app = if (FirebaseApp.getApps(context).isEmpty()) {
             val newApp = FirebaseApp.initializeApp(
