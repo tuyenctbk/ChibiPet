@@ -400,4 +400,16 @@
     <string name="vm_test_notif_perm_needed">Activa el permiso de notificaciones para recibir recordatorios.</string>
     <string name="repo_welcome_chat_message">¡Yupi, %1$s! ¡Soy %2$s, tu compañero 3D de bolsillo! ¡Toma una foto de tu botella de agua, escritorio de estudio o equipo de ejercicio para ayudarme a subir de nivel!</string>
     <string name="repo_streak_freeze_note">Protegido por Congelador de Racha</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Actualización disponible</string>
+    <string name="in_app_update_available_desc">Hay una nueva versión disponible en Google Play.</string>
+    <string name="in_app_update_btn_update">Actualizar ahora</string>
+    <string name="in_app_update_downloading">Descargando actualización…</string>
+    <string name="in_app_update_downloading_progress">Descargando actualización (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Actualización lista para instalar</string>
+    <string name="in_app_update_ready_desc">Reinicia la aplicación para completar la actualización.</string>
+    <string name="in_app_update_btn_restart">Reiniciar</string>
+    <string name="in_app_update_btn_dismiss">Cerrar</string>
+    <string name="in_app_update_installing">Instalando actualización…</string>
 </resources>

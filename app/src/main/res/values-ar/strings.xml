@@ -400,4 +400,16 @@
     <string name="vm_test_notif_perm_needed">فعّل إذن الإشعارات لتلقي التذكيرات.</string>
     <string name="repo_welcome_chat_message">ياي، %1$s! أنا %2$s، رفيقك ثلاثي الأبعاد في جيبك! التقط صورة إثبات لزجاجة الماء أو مكتب الدراسة أو معدات التمرين لمساعدتي على الارتقاء!</string>
     <string name="repo_streak_freeze_note">محمي بتجميد السلسلة</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">تحديث متاح</string>
+    <string name="in_app_update_available_desc">يتوفر إصدار أحدث على Google Play.</string>
+    <string name="in_app_update_btn_update">تحديث الآن</string>
+    <string name="in_app_update_downloading">جارٍ تنزيل التحديث…</string>
+    <string name="in_app_update_downloading_progress">جارٍ تنزيل التحديث (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">التحديث جاهز للتثبيت</string>
+    <string name="in_app_update_ready_desc">أعد تشغيل التطبيق لإكمال التحديث.</string>
+    <string name="in_app_update_btn_restart">إعادة التشغيل</string>
+    <string name="in_app_update_btn_dismiss">تجاهل</string>
+    <string name="in_app_update_installing">جارٍ تثبيت التحديث…</string>
 </resources>

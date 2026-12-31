@@ -1,5 +1,9 @@
 package com.example
 
+import androidx.activity.result.contract.ActivityResultContracts
+import com.example.update.InAppUpdateController
+import com.example.update.InAppUpdateHost
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -98,14 +102,28 @@ private enum class ChibiTab(
 }
 
 class MainActivity : ComponentActivity() {
+    private lateinit var inAppUpdateController: InAppUpdateController
+
+    private val inAppUpdateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        inAppUpdateController.handleActivityResult(result.resultCode)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        inAppUpdateController = InAppUpdateController(this).also {
+            it.attach(inAppUpdateLauncher)
+        }
+        inAppUpdateController.checkForUpdates(manual = false, autoLaunchFlow = true)
         // Configure Firebase App Check with launch intent before any Compose UI or ViewModels.
         configureAppCheck(this, intent)
 
         enableEdgeToEdge()
         setContent {
+            InAppUpdateHost(controller = inAppUpdateController) {
+
             ChibiPetTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -114,7 +132,29 @@ class MainActivity : ComponentActivity() {
                     ChibiPetAppRoot()
                 }
             }
+        
+            }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.resumeStalledUpdateIfNeeded()
+    }
+
+    override fun onStop() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStop()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onDestroy()
+        super.onDestroy()
     }
 }
 

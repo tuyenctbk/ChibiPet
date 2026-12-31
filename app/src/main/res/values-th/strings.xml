@@ -400,4 +400,16 @@
     <string name="vm_test_notif_perm_needed">เปิดใช้งานสิทธิ์การแจ้งเตือนเพื่อรับการเตือนความจำ</string>
     <string name="repo_welcome_chat_message">เย้ %1$s! ฉันคือ %2$s เพื่อนซี้ 3D พกพาของคุณ! ถ่ายภาพขวดน้ำ โต๊ะอ่านหนังสือ หรืออุปกรณ์ออกกำลังกายเพื่อช่วยฉันอัปเลเวลนะ!</string>
     <string name="repo_streak_freeze_note">ได้รับการปกป้องโดยสตรีคฟรีซ</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">มีอัปเดตใหม่</string>
+    <string name="in_app_update_available_desc">เวอร์ชันใหม่พร้อมให้ดาวน์โหลดบน Google Play แล้ว</string>
+    <string name="in_app_update_btn_update">อัปเดตเลย</string>
+    <string name="in_app_update_downloading">กำลังดาวน์โหลดอัปเดต…</string>
+    <string name="in_app_update_downloading_progress">กำลังดาวน์โหลดอัปเดต (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">อัปเดตพร้อมติดตั้งแล้ว</string>
+    <string name="in_app_update_ready_desc">รีสตาร์ทแอปเพื่อติดตั้งการอัปเดตให้เสร็จสมบูรณ์</string>
+    <string name="in_app_update_btn_restart">รีสตาร์ท</string>
+    <string name="in_app_update_btn_dismiss">ปิด</string>
+    <string name="in_app_update_installing">กำลังติดตั้งอัปเดต…</string>
 </resources>

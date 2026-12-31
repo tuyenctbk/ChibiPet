@@ -400,4 +400,16 @@
     <string name="vm_test_notif_perm_needed">रिमाइंडर पाने के लिए नोटिफ़िकेशन अनुमति सक्षम करें।</string>
     <string name="repo_welcome_chat_message">हुर्रे, %1$s! मैं %2$s हूँ, आपका पॉकेट 3D साथी! मुझे लेवल अप करने में मदद करने के लिए अपनी पानी की बोतल, स्टडी डेस्क या वर्कआउट गियर की प्रूफ़ फ़ोटो लें!</string>
     <string name="repo_streak_freeze_note">स्ट्रीक फ़्रीज़ द्वारा सुरक्षित</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">अपडेट उपलब्ध है</string>
+    <string name="in_app_update_available_desc">Google Play पर एक नया संस्करण तैयार है।</string>
+    <string name="in_app_update_btn_update">अभी अपडेट करें</string>
+    <string name="in_app_update_downloading">अपडेट डाउनलोड हो रहा है…</string>
+    <string name="in_app_update_downloading_progress">अपडेट डाउनलोड हो रहा है (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">अपडेट इंस्टॉल के लिए तैयार है</string>
+    <string name="in_app_update_ready_desc">अपडेट पूरा करने के लिए ऐप को पुनः प्रारंभ करें।</string>
+    <string name="in_app_update_btn_restart">रीस्टार्ट करें</string>
+    <string name="in_app_update_btn_dismiss">खारिज करें</string>
+    <string name="in_app_update_installing">अपडेट इंस्टॉल हो रहा है…</string>
 </resources>

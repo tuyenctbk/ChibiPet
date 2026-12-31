@@ -400,4 +400,16 @@
     <string name="vm_test_notif_perm_needed">Aktivera aviseringsbehörighet för att få påminnelser.</string>
     <string name="repo_welcome_chat_message">Hurra, %1$s! Jag är %2$s, din 3D-fickkompis! Ta ett bevisfoto på din vattenflaska, ditt skrivbord eller din träningsutrustning för att hjälpa mig gå upp i nivå!</string>
     <string name="repo_streak_freeze_note">Skyddad av Svitskydd</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Uppdatering tillgänglig</string>
+    <string name="in_app_update_available_desc">En nyare version finns tillgänglig på Google Play.</string>
+    <string name="in_app_update_btn_update">Uppdatera nu</string>
+    <string name="in_app_update_downloading">Laddar ner uppdatering…</string>
+    <string name="in_app_update_downloading_progress">Laddar ner uppdatering (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Uppdatering redo att installeras</string>
+    <string name="in_app_update_ready_desc">Starta om appen för att slutföra uppdateringen.</string>
+    <string name="in_app_update_btn_restart">Starta om</string>
+    <string name="in_app_update_btn_dismiss">Avfärda</string>
+    <string name="in_app_update_installing">Installerar uppdatering…</string>
 </resources>

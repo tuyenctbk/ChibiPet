@@ -400,4 +400,16 @@
     <string name="vm_test_notif_perm_needed">Włącz uprawnienia do powiadomień, aby otrzymywać przypomnienia.</string>
     <string name="repo_welcome_chat_message">Hurra, %1$s! Jestem %2$s, Twoim kieszonkowym kumplem 3D! Zrób zdjęcie butelki wody, biurka do nauki lub sprzętu do ćwiczeń, aby pomóc mi zdobyć wyższy poziom!</string>
     <string name="repo_streak_freeze_note">Chronione przez Zamrożenie Serii</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Dostępna aktualizacja</string>
+    <string name="in_app_update_available_desc">Nowsza wersja jest gotowa w Google Play.</string>
+    <string name="in_app_update_btn_update">Aktualizuj teraz</string>
+    <string name="in_app_update_downloading">Pobieranie aktualizacji…</string>
+    <string name="in_app_update_downloading_progress">Pobieranie aktualizacji (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Aktualizacja gotowa do instalacji</string>
+    <string name="in_app_update_ready_desc">Uruchom ponownie aplikację, aby ukończyć aktualizację.</string>
+    <string name="in_app_update_btn_restart">Uruchom ponownie</string>
+    <string name="in_app_update_btn_dismiss">Zamknij</string>
+    <string name="in_app_update_installing">Instalowanie aktualizacji…</string>
 </resources>

@@ -400,4 +400,16 @@
     <string name="vm_test_notif_perm_needed">Active l\'autorisation de notification pour recevoir des rappels.</string>
     <string name="repo_welcome_chat_message">Youpi, %1$s ! Je suis %2$s, ton compagnon 3D de poche ! Prends en photo ta gourde, ton bureau d\'étude ou ton équipement de sport pour m\'aider à monter de niveau !</string>
     <string name="repo_streak_freeze_note">Protégé par Gel de Série</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Mise à jour disponible</string>
+    <string name="in_app_update_available_desc">Une nouvelle version est disponible sur Google Play.</string>
+    <string name="in_app_update_btn_update">Mettre à jour</string>
+    <string name="in_app_update_downloading">Téléchargement de la mise à jour…</string>
+    <string name="in_app_update_downloading_progress">Téléchargement de la mise à jour (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Mise à jour prête à l\'installation</string>
+    <string name="in_app_update_ready_desc">Redémarrez l\'application pour terminer la mise à jour.</string>
+    <string name="in_app_update_btn_restart">Redémarrer</string>
+    <string name="in_app_update_btn_dismiss">Ignorer</string>
+    <string name="in_app_update_installing">Installation de la mise à jour…</string>
 </resources>

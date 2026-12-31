@@ -403,4 +403,16 @@
     <string name="vm_test_notif_perm_needed">Enable notification permission to receive reminders.</string>
     <string name="repo_welcome_chat_message">Yay, %1$s! I\'m %2$s, your pocket 3D buddy! Snap a proof photo of your water bottle, study desk, or workout gear to help me level up!</string>
     <string name="repo_streak_freeze_note">Protected by Streak Freeze</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Update Available</string>
+    <string name="in_app_update_available_desc">A newer version is ready on Google Play.</string>
+    <string name="in_app_update_btn_update">Update Now</string>
+    <string name="in_app_update_downloading">Downloading update…</string>
+    <string name="in_app_update_downloading_progress">Downloading update (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Update Ready to Install</string>
+    <string name="in_app_update_ready_desc">Restart the app to complete the update.</string>
+    <string name="in_app_update_btn_restart">Restart</string>
+    <string name="in_app_update_btn_dismiss">Dismiss</string>
+    <string name="in_app_update_installing">Installing update…</string>
 </resources>

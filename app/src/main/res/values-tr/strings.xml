@@ -400,4 +400,16 @@
     <string name="vm_test_notif_perm_needed">Hatırlatıcıları almak için bildirim iznini etkinleştirin.</string>
     <string name="repo_welcome_chat_message">Yaşasın, %1$s! Ben %2$s, cebindeki 3D dostun! Seviye atlamama yardımcı olmak için su mataranın, çalışma masanın veya spor ekipmanının kanıt fotoğrafını çek!</string>
     <string name="repo_streak_freeze_note">Seri Dondurucu ile korundu</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Güncelleme Mevcut</string>
+    <string name="in_app_update_available_desc">Daha yeni bir sürüm Google Play\'de hazır.</string>
+    <string name="in_app_update_btn_update">Şimdi Güncelle</string>
+    <string name="in_app_update_downloading">Güncelleme indiriliyor…</string>
+    <string name="in_app_update_downloading_progress">Güncelleme indiriliyor (%%%1$d)…</string>
+    <string name="in_app_update_ready_title">Güncelleme Yüklemeye Hazır</string>
+    <string name="in_app_update_ready_desc">Güncellemeyi tamamlamak için uygulamayı yeniden başlatın.</string>
+    <string name="in_app_update_btn_restart">Yeniden Başlat</string>
+    <string name="in_app_update_btn_dismiss">Kapat</string>
+    <string name="in_app_update_installing">Güncelleme yükleniyor…</string>
 </resources>

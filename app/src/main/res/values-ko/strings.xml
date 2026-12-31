@@ -400,4 +400,16 @@
     <string name="vm_test_notif_perm_needed">알림을 받으려면 알림 권한을 허용해 주세요.</string>
     <string name="repo_welcome_chat_message">야호, %1$s! 나는 너의 포켓 3D 단짝 %2$s(이)야! 물병, 공부 책상, 운동 기구 인증 사진을 찍어 내 레벨업을 도와줘!</string>
     <string name="repo_streak_freeze_note">스트릭 프리즈로 보호됨</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">업데이트 가능</string>
+    <string name="in_app_update_available_desc">Google Play에 새 버전이 준비되었습니다.</string>
+    <string name="in_app_update_btn_update">지금 업데이트</string>
+    <string name="in_app_update_downloading">업데이트 다운로드 중…</string>
+    <string name="in_app_update_downloading_progress">업데이트 다운로드 중 (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">업데이트 설치 준비 완료</string>
+    <string name="in_app_update_ready_desc">업데이트를 완료하려면 앱을 다시 시작하세요.</string>
+    <string name="in_app_update_btn_restart">다시 시작</string>
+    <string name="in_app_update_btn_dismiss">닫기</string>
+    <string name="in_app_update_installing">업데이트 설치 중…</string>
 </resources>

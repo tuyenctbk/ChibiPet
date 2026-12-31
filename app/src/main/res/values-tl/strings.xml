@@ -400,4 +400,16 @@
     <string name="vm_test_notif_perm_needed">I-on ang pahintulot sa notification para makatanggap ng mga paalala.</string>
     <string name="repo_welcome_chat_message">Yehey, %1$s! Ako si %2$s, ang iyong pocket 3D buddy! Kumuha ng proof photo ng iyong water bottle, study desk, o workout gear para tulungan akong mag-level up!</string>
     <string name="repo_streak_freeze_note">Protektado ng Streak Freeze</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">May Available na Update</string>
+    <string name="in_app_update_available_desc">May mas bagong bersyon na handa na sa Google Play.</string>
+    <string name="in_app_update_btn_update">I-update Ngayon</string>
+    <string name="in_app_update_downloading">Dina-download ang update…</string>
+    <string name="in_app_update_downloading_progress">Dina-download ang update (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Handa nang I-install ang Update</string>
+    <string name="in_app_update_ready_desc">I-restart ang app para makumpleto ang update.</string>
+    <string name="in_app_update_btn_restart">I-restart</string>
+    <string name="in_app_update_btn_dismiss">Isara</string>
+    <string name="in_app_update_installing">Ini-install ang update…</string>
 </resources>
